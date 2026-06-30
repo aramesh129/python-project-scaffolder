@@ -8,8 +8,75 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 DEFAULT_TEMPLATES = {
-    "python": ["src", "tests", "docs"],
-    "c": ["src", "include", "build"]
+    "python": [
+        "src",
+        "tests",
+        "docs"
+    ],
+    "c": [
+        "src",
+        "include",
+        "build"
+    ],
+    "cpp": [
+        "src",
+        "include",
+        "build",
+        "tests"
+    ],
+    "java": [
+        "src",
+        "lib",
+        "bin",
+        "resources",
+        "tests"
+    ],
+    "javascript": [
+        "src",
+        "public",
+        "tests"
+    ],
+    "typescript": [
+        "src",
+        "public",
+        "tests"
+    ],
+    "react": [
+        "src",
+        "public",
+        "src/components",
+        "src/pages",
+        "src/hooks",
+        "src/assets",
+        "src/styles"
+    ],
+    "node": [
+        "src",
+        "routes",
+        "controllers",
+        "models",
+        "middleware",
+        "config",
+        "tests"
+    ],
+    "go": [
+        "cmd",
+        "internal",
+        "pkg",
+        "configs",
+        "scripts",
+        "tests"
+    ],
+    "rust": [
+        "src",
+        "tests",
+        "examples"
+    ],
+    "csharp": [
+        "src",
+        "tests",
+        "docs"
+    ]
 }
 
 def load_template(config_path):
@@ -45,7 +112,7 @@ if __name__ == "__main__":
 
     init = subparsers.add_parser("init")
     init.add_argument("name")
-    init.add_argument("--type", choices=["python", "c"], default="python")
+    init.add_argument("--type",choices=list(DEFAULT_TEMPLATES.keys()),default="python",help="Project template to use")
     init.add_argument("--config", help="Path to custom JSON config file")
 
     args = parser.parse_args()

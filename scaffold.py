@@ -1,42 +1,53 @@
 import argparse
 import subprocess
 import logging
+import json
 from pathlib import Path
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
+logging.basicConfig(level=logging.INFO, format='%(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-def create_project_structure(project_name):
-    base = Path(project_name)
-    
+DEFAULT_TEMPLATES = {
+    "python": ["src", "tests", "docs"],
+    "c": ["src", "include", "build"]
+}
+
+def load_template(config_path):
+    if config_path:
+        with open(config_path, 'r') as f:
+            return json.load(f)
+    return None
+
+def init_project(args):
+    base = Path(args.name)
     if base.exists():
-        logger.error(f"Directory '{project_name}' already exists.")
-        return 
+        logger.error(f"Directory '{args.name}' exists.")
+        return
 
-    structure = [base / "src", base / "tests", base / "docs"]
-
-    for folder in structure:
-        folder.mkdir(parents=True, exist_ok=True)
-        if "src" in str(folder):
-            (folder / "__init__.py").touch()
-            logger.info(f"Created package directory: {folder}")
-
-    (base / "README.md").write_text(f"# {project_name}\n\nInitialized by Scaffolder.")
-    (base / ".gitignore").write_text("__pycache__/\n*.pyc\n.env\n")
-    logger.info("Created boilerplate files: README.md, .gitignore")
-
+    # Hierarchy: Custom JSON > Default Type
+    template = load_template(args.config) if args.config else DEFAULT_TEMPLATES.get(args.type, DEFAULT_TEMPLATES["python"])
+    
+    base.mkdir()
+    for item in template:
+        (base / item).mkdir(parents=True, exist_ok=True)
+            
+    (base / "README.md").write_text(f"# {args.name}")
+    
     try:
-        subprocess.run(["git", "init"], cwd=project_name, check=True)
-        logger.info(f"Successfully initialized git in {project_name}")
+        subprocess.run(["git", "init"], cwd=args.name, check=True)
+        logger.info(f"Project '{args.name}' created.")
     except subprocess.CalledProcessError:
-        logger.error("Failed to initialize git. Ensure git is installed.")
+        logger.error("Git init failed.")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Scaffold a new Python project.")
-    parser.add_argument("name", help="The name of the project folder to create")
-    
+    parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command")
+
+    init = subparsers.add_parser("init")
+    init.add_argument("name")
+    init.add_argument("--type", choices=["python", "c"], default="python")
+    init.add_argument("--config", help="Path to custom JSON config file")
+
     args = parser.parse_args()
-    create_project_structure(args.name)
+    if args.command == "init":
+        init_project(args)

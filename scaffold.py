@@ -1,14 +1,20 @@
-import os
 import argparse
 import subprocess
+import logging
 from pathlib import Path
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 def create_project_structure(project_name):
     base = Path(project_name)
     
     if base.exists():
-        print(f"Error: A directory named '{project_name}' already exists in this location.")
-        return # Stop the script to prevent accidental overwriting
+        logger.error(f"Directory '{project_name}' already exists.")
+        return 
 
     structure = [base / "src", base / "tests", base / "docs"]
 
@@ -16,16 +22,17 @@ def create_project_structure(project_name):
         folder.mkdir(parents=True, exist_ok=True)
         if "src" in str(folder):
             (folder / "__init__.py").touch()
+            logger.info(f"Created package directory: {folder}")
 
     (base / "README.md").write_text(f"# {project_name}\n\nInitialized by Scaffolder.")
     (base / ".gitignore").write_text("__pycache__/\n*.pyc\n.env\n")
+    logger.info("Created boilerplate files: README.md, .gitignore")
 
-    # The Git Step
     try:
         subprocess.run(["git", "init"], cwd=project_name, check=True)
-        print(f"Successfully scaffolded and git-initialized: {project_name}")
+        logger.info(f"Successfully initialized git in {project_name}")
     except subprocess.CalledProcessError:
-        print("Failed to initialize git. Make sure git is installed on your system.")
+        logger.error("Failed to initialize git. Ensure git is installed.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Scaffold a new Python project.")

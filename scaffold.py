@@ -5,6 +5,11 @@ from pathlib import Path
 
 def create_project_structure(project_name):
     base = Path(project_name)
+    
+    if base.exists():
+        print(f"Error: A directory named '{project_name}' already exists in this location.")
+        return # Stop the script to prevent accidental overwriting
+
     structure = [base / "src", base / "tests", base / "docs"]
 
     for folder in structure:
@@ -18,12 +23,13 @@ def create_project_structure(project_name):
     # The Git Step
     try:
         subprocess.run(["git", "init"], cwd=project_name, check=True)
-        print(f"Project '{project_name}' created and git initialized.")
+        print(f"Successfully scaffolded and git-initialized: {project_name}")
     except subprocess.CalledProcessError:
-        print("Failed to initialize git. Make sure git is installed.")
+        print("Failed to initialize git. Make sure git is installed on your system.")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("name", help="Name of the new project")
+    parser = argparse.ArgumentParser(description="Scaffold a new Python project.")
+    parser.add_argument("name", help="The name of the project folder to create")
+    
     args = parser.parse_args()
     create_project_structure(args.name)
